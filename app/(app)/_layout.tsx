@@ -9,31 +9,27 @@ export default function Layout() {
   if (!isLoaded) {
     return <Spinner />;
   }
-  return (
-    <Stack>
-      <Stack.Protected guard={isSignedIn}>
-        <Stack.Screen
-          name="(tabs)"
-          options={{
-            headerShown: false,
-          }}
-        />
-      </Stack.Protected>
 
-      <Stack.Protected guard={!isSignedIn}>
-        <Stack.Screen
-          name="sign-up"
-          options={{
-            headerShown: false,
-          }}
-        />
-        <Stack.Screen
-          name="sign-in"
-          options={{
-            headerShown: false,
-          }}
-        />
-      </Stack.Protected>
+  return (
+    <Stack screenOptions={{ headerShown: false }}>
+      {isSignedIn ? (
+        <>
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen
+            name="journal/[id]"
+            options={{
+              headerShown: true,
+              headerTitle: "Journal Detail",
+              headerBackTitle: "History"
+            }}
+          />
+        </>
+      ) : (
+        <>
+          <Stack.Screen name="sign-in" />
+          <Stack.Screen name="sign-up" />
+        </>
+      )}
     </Stack>
   );
 }

@@ -1,6 +1,6 @@
 import Logo from "@/components/Logo";
 import { useModal } from "@/constants/ModalContext";
-import { useSignUp } from "@clerk/clerk-expo";
+import { isClerkAPIResponseError, useSignUp } from "@clerk/clerk-expo";
 import { useRouter } from "expo-router";
 import * as React from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -47,16 +47,20 @@ export default function SignUpScreen() {
       // Set 'pendingVerification' to true to display second form
       // and capture OTP code
       setPendingVerification(true);
-    } catch (err:any) {
+    } catch (err: any) {
       // See https://clerk.com/docs/custom-flows/error-handling
       // for more info on error handling
       console.error(JSON.stringify(err, null, 2));
-      if (err.errors.contain("Data breach")) {
-        showModal({
-        type: "alert",
-        title: "Whoops",
-        description: "Password is weak, please change it",
-      });
+
+      if (isClerkAPIResponseError(err)) {
+        if (err.errors.some((e) => e.message.includes("Data breach"))) {
+          showModal({
+            type: "alert",
+            title: "Whoops",
+            description: "Password is weak, please change it",
+          });
+          return;
+        }
       }
 
       showModal({
