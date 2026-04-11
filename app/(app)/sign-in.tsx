@@ -77,7 +77,7 @@ export default function Page() {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: "#ffffff" }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: "$background" }}>
       <ScrollView flex={1} bg="$background" contentContainerStyle={{ flex: 1 }}>
         <YStack
           flex={1}

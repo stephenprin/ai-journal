@@ -47,16 +47,16 @@ export default function SignUpScreen() {
       // Set 'pendingVerification' to true to display second form
       // and capture OTP code
       setPendingVerification(true);
-    } catch (err:any) {
+    } catch (err: any) {
       // See https://clerk.com/docs/custom-flows/error-handling
       // for more info on error handling
       console.error(JSON.stringify(err, null, 2));
-      if (err.errors.contain("Data breach")) {
+      if (err.errors?.some((e: any) => e.message?.includes("Data breach"))) {
         showModal({
-        type: "alert",
-        title: "Whoops",
-        description: "Password is weak, please change it",
-      });
+          type: "alert",
+          title: "Whoops",
+          description: "Password is weak, please change it",
+        });
       }
 
       showModal({
@@ -107,7 +107,7 @@ export default function SignUpScreen() {
 
   if (pendingVerification) {
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: "#ffffff" }}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: "$background" }}>
         <ScrollView
           flex={1}
           bg="$background"
@@ -191,7 +191,7 @@ export default function SignUpScreen() {
   }
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: "#ffffff" }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: "$background" }}>
       <ScrollView flex={1} bg="$background" contentContainerStyle={{ flex: 1 }}>
         <YStack
           flex={1}
