@@ -1,98 +1,92 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { IconSymbol } from '@/components/ui/icon-symbol';
+import { mockJournalEntries } from '@/constants/mockData';
+import { Fonts } from '@/constants/theme';
+import { useRouter } from 'expo-router';
+import React from 'react';
+import { FlatList, Pressable } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { Card, H2, Paragraph, Text, Theme, XStack, YStack } from 'tamagui';
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+export default function HistoryScreen() {
+  const router = useRouter();
 
-export default function HomeScreen() {
+  const renderItem = ({ item }: { item: typeof mockJournalEntries[0] }) => (
+    <Pressable onPress={() => router.push(`/journal/${item.id}`)}>
+      <Card
+        elevate
+        p="$4"
+        mb="$3"
+        backgroundColor="$background"
+        borderColor="$borderColor"
+        borderWidth={1}
+        hoverStyle={{ scale: 0.98 }}
+        pressStyle={{ scale: 0.95 }}
+      >
+        <YStack gap="$2">
+          <XStack justifyContent="space-between" alignItems="center">
+            <Text
+              fontSize={18}
+              fontWeight="bold"
+              color="$color"
+              style={{ fontFamily: Fonts.rounded }}
+            >
+              {item.title}
+            </Text>
+            <XStack alignItems="center" gap="$1">
+              <IconSymbol name="calendar" size={14} color="$color" opacity={0.6} />
+              <Text fontSize={12} color="$color" opacity={0.6}>
+                {new Date(item.date).toLocaleDateString()}
+              </Text>
+            </XStack>
+          </XStack>
+
+          <Paragraph
+            numberOfLines={2}
+            color="$color"
+            opacity={0.8}
+            fontSize={14}
+          >
+            {item.content}
+          </Paragraph>
+
+          {item.mood && (
+            <XStack gap="$2" mt="$1">
+              <Text
+                fontSize={12}
+                px="$2"
+                py="$1"
+                borderRadius="$4"
+                backgroundColor="$paper4"
+                color="$paper10"
+                fontWeight="500"
+              >
+                {item.mood}
+              </Text>
+            </XStack>
+          )}
+        </YStack>
+      </Card>
+    </Pressable>
+  );
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+    <Theme name="paper">
+      <SafeAreaView style={{ flex: 1, backgroundColor: '#fdfaf6' }}>
+        <YStack flex={1} p="$4" backgroundColor="$background">
+          <YStack mb="$4" gap="$1">
+            <H2 style={{ fontFamily: Fonts.rounded }}>Journal History</H2>
+            <Paragraph opacity={0.7}>Your past reflections and thoughts</Paragraph>
+          </YStack>
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+          <FlatList
+            data={mockJournalEntries}
+            renderItem={renderItem}
+            keyExtractor={(item) => item.id}
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={{ paddingBottom: 20 }}
+          />
+        </YStack>
+      </SafeAreaView>
+    </Theme>
   );
 }
-
-const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
-  },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
-  },
-});
