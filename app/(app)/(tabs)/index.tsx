@@ -1,98 +1,89 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { IconSymbol } from "@/components/ui/icon-symbol";
+import { MOCK_JOURNAL_ENTRIES } from "@/constants/mockData";
+import { Fonts } from "@/constants/theme";
+import { useRouter } from "expo-router";
+import { SafeAreaView } from "react-native-safe-area-context";
+import {
+  Card,
+  H2,
+  H4,
+  Paragraph,
+  ScrollView,
+  Theme,
+  XStack,
+  YStack,
+} from "tamagui";
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+export default function HistoryScreen() {
+  const router = useRouter();
 
-export default function HomeScreen() {
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+    <Theme name="paper">
+      <SafeAreaView style={{ flex: 1, backgroundColor: "#fdfaf6" }}>
+        <YStack flex={1} p="$4" gap="$4">
+          <XStack alignItems="center" justifyContent="space-between">
+            <H2 fontFamily={Fonts?.rounded}>My Journal</H2>
+            <IconSymbol name="book.fill" size={28} color="$paper10" />
+          </XStack>
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+          <ScrollView showsVerticalScrollIndicator={false}>
+            <YStack gap="$4">
+              {MOCK_JOURNAL_ENTRIES.map((entry) => (
+                <Card
+                  key={entry.id}
+                  elevate
+                  bordered
+                  animation="bouncy"
+                  pressStyle={{ scale: 0.98 }}
+                  onPress={() => router.push(`/(app)/journal/${entry.id}`)}
+                >
+                  <Card.Header padded>
+                    <YStack gap="$1">
+                      <XStack justifyContent="space-between" alignItems="center">
+                        <Paragraph size="$2" color="$paper10" opacity={0.6}>
+                          {entry.date}
+                        </Paragraph>
+                        <XStack gap="$1" alignItems="center">
+                          <IconSymbol name="clock.fill" size={12} color="$paper10" opacity={0.6} />
+                          <Paragraph size="$1" color="$paper10" opacity={0.6}>
+                            {entry.time}
+                          </Paragraph>
+                        </XStack>
+                      </XStack>
+                      <H4 fontFamily={Fonts?.rounded} color="$paper11">
+                        {entry.title}
+                      </H4>
+                    </YStack>
+                  </Card.Header>
+
+                  <Card.Footer padded pt={0}>
+                    <YStack gap="$2" width="100%">
+                      <Paragraph numberOfLines={2} size="$3" color="$paper10" opacity={0.8}>
+                        {entry.content}
+                      </Paragraph>
+                      <XStack gap="$2" flexWrap="wrap">
+                        {entry.tags.map((tag) => (
+                          <YStack
+                            key={tag}
+                            bg="$paper4"
+                            px="$2"
+                            py="$1"
+                            borderRadius="$4"
+                          >
+                            <Paragraph size="$1" color="$paper10">
+                              #{tag}
+                            </Paragraph>
+                          </YStack>
+                        ))}
+                      </XStack>
+                    </YStack>
+                  </Card.Footer>
+                </Card>
+              ))}
+            </YStack>
+          </ScrollView>
+        </YStack>
+      </SafeAreaView>
+    </Theme>
   );
 }
-
-const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
-  },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
-  },
-});
