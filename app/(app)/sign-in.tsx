@@ -2,8 +2,7 @@ import Logo from "@/components/Logo";
 import SignInWithGoogle from "@/components/SignInWithGoogle";
 import { useModal } from "@/constants/ModalContext";
 
-import { isClerkAPIResponseError, useSignIn } from "@clerk/clerk-expo";
-import { ClerkAPIResponseError } from "@clerk/types";
+import { useSignIn } from "@clerk/clerk-expo";
 import { useRouter } from "expo-router";
 import React, { useState } from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -52,20 +51,17 @@ export default function Page() {
         // complete further steps.
         console.error(JSON.stringify(signInAttempt, null, 2));
       }
-    } catch (err) {
+    } catch (err: any) {
       // See https://clerk.com/docs/custom-flows/error-handling
       // for more info on error handling
-
-      const clerkError = isClerkAPIResponseError(err)
-        ? (err as ClerkAPIResponseError)
-        : null;
+      console.error(JSON.stringify(err, null, 2));
 
       showModal({
         type: "dialog",
         title: "Error",
         description:
-          clerkError?.errors[0]?.longMessage ||
-          clerkError?.errors[0]?.message ||
+          err.errors?.[0]?.longMessage ||
+          err.errors?.[0]?.message ||
           "Whoops an error occurred, please try again!",
         onCancel: () => {
           setIsLoading(false);
