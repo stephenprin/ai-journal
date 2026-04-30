@@ -1,6 +1,7 @@
 import Logo from "@/components/Logo";
 import { useModal } from "@/constants/ModalContext";
-import { useSignUp } from "@clerk/clerk-expo";
+import { isClerkAPIResponseError, useSignUp } from "@clerk/clerk-expo";
+import { ClerkAPIResponseError } from "@clerk/types";
 import { useRouter } from "expo-router";
 import * as React from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -47,23 +48,37 @@ export default function SignUpScreen() {
       // Set 'pendingVerification' to true to display second form
       // and capture OTP code
       setPendingVerification(true);
-    } catch (err:any) {
+    } catch (err) {
       // See https://clerk.com/docs/custom-flows/error-handling
       // for more info on error handling
       console.error(JSON.stringify(err, null, 2));
-      if (err.errors.contain("Data breach")) {
-        showModal({
-        type: "alert",
-        title: "Whoops",
-        description: "Password is weak, please change it",
-      });
-      }
 
-      showModal({
-        type: "alert",
-        title: "Whoops",
-        description: "Whoops an error occurred, please try again!",
-      });
+      const clerkError = isClerkAPIResponseError(err)
+        ? (err as ClerkAPIResponseError)
+        : null;
+
+      if (
+        clerkError?.errors?.some(
+          (e) =>
+            e.message?.includes("Data breach") ||
+            e.longMessage?.includes("Data breach")
+        )
+      ) {
+        showModal({
+          type: "alert",
+          title: "Whoops",
+          description: "Password is weak, please change it",
+        });
+      } else {
+        showModal({
+          type: "alert",
+          title: "Whoops",
+          description:
+            clerkError?.errors[0]?.longMessage ||
+            clerkError?.errors[0]?.message ||
+            "Whoops an error occurred, please try again!",
+        });
+      }
     } finally {
       setIsLoading(false);
     }
@@ -95,10 +110,17 @@ export default function SignUpScreen() {
       // for more info on error handling
       console.error(JSON.stringify(err, null, 2));
 
+      const clerkError = isClerkAPIResponseError(err)
+        ? (err as ClerkAPIResponseError)
+        : null;
+
       showModal({
         type: "alert",
         title: "Whoops",
-        description: "Whoops an error occurred, please try again!",
+        description:
+          clerkError?.errors[0]?.longMessage ||
+          clerkError?.errors[0]?.message ||
+          "Whoops an error occurred, please try again!",
       });
     } finally {
       setIsLoading(false);
