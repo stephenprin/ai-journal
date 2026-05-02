@@ -47,16 +47,22 @@ export default function SignUpScreen() {
       // Set 'pendingVerification' to true to display second form
       // and capture OTP code
       setPendingVerification(true);
-    } catch (err:any) {
+    } catch (err: any) {
       // See https://clerk.com/docs/custom-flows/error-handling
       // for more info on error handling
       console.error(JSON.stringify(err, null, 2));
-      if (err.errors.contain("Data breach")) {
+
+      const isWeakPassword = err.errors?.some((e: any) =>
+        e.message?.includes("weak") || e.longMessage?.includes("weak") || e.code?.includes("password")
+      );
+
+      if (isWeakPassword) {
         showModal({
-        type: "alert",
-        title: "Whoops",
-        description: "Password is weak, please change it",
-      });
+          type: "alert",
+          title: "Weak Password",
+          description: "Your password is too weak. Please choose a stronger one.",
+        });
+        return;
       }
 
       showModal({
