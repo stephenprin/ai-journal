@@ -13,6 +13,7 @@ import {
   Paragraph,
   ScrollView,
   Spacer,
+  Theme,
   XStack,
   YStack,
 } from "tamagui";
@@ -51,7 +52,7 @@ export default function SignUpScreen() {
       // See https://clerk.com/docs/custom-flows/error-handling
       // for more info on error handling
       console.error(JSON.stringify(err, null, 2));
-      if (err.errors.contain("Data breach")) {
+      if (err.errors && Array.isArray(err.errors) && err.errors.some((e: any) => e.message?.includes("Data breach") || e.longMessage?.includes("Data breach"))) {
         showModal({
         type: "alert",
         title: "Whoops",
@@ -107,18 +108,19 @@ export default function SignUpScreen() {
 
   if (pendingVerification) {
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: "#ffffff" }}>
-        <ScrollView
-          flex={1}
-          bg="$background"
-          contentContainerStyle={{ flex: 1 }}
-        >
-          <YStack
+      <Theme name="paper">
+        <SafeAreaView style={{ flex: 1, backgroundColor: "$background" }}>
+          <ScrollView
             flex={1}
-            p="$4"
-            gap="$4"
-            style={{ justifyContent: "center", minHeight: "100%" }}
+            bg="$background"
+            contentContainerStyle={{ flex: 1 }}
           >
+            <YStack
+              flex={1}
+              p="$4"
+              gap="$4"
+              style={{ justifyContent: "center", minHeight: "100%" }}
+            >
             <Logo />
 
             <YStack gap="$2" style={{ alignItems: "center" }}>
@@ -183,22 +185,24 @@ export default function SignUpScreen() {
               >
                 Resend
               </Button>
-            </XStack>
-          </YStack>
-        </ScrollView>
-      </SafeAreaView>
+              </XStack>
+            </YStack>
+          </ScrollView>
+        </SafeAreaView>
+      </Theme>
     );
   }
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: "#ffffff" }}>
-      <ScrollView flex={1} bg="$background" contentContainerStyle={{ flex: 1 }}>
-        <YStack
-          flex={1}
-          p="$4"
-          gap="$4"
-          style={{ justifyContent: "center", minHeight: "100%" }}
-        >
+    <Theme name="paper">
+      <SafeAreaView style={{ flex: 1, backgroundColor: "$background" }}>
+        <ScrollView flex={1} bg="$background" contentContainerStyle={{ flex: 1 }}>
+          <YStack
+            flex={1}
+            p="$4"
+            gap="$4"
+            style={{ justifyContent: "center", minHeight: "100%" }}
+          >
           <Logo />
 
           <YStack gap="$2" style={{ alignItems: "center" }}>
@@ -279,8 +283,9 @@ export default function SignUpScreen() {
               Sign In
             </Button>
           </XStack>
-        </YStack>
-      </ScrollView>
-    </SafeAreaView>
+          </YStack>
+        </ScrollView>
+      </SafeAreaView>
+    </Theme>
   );
 }
