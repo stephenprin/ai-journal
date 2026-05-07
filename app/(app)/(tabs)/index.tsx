@@ -1,98 +1,77 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { useRouter } from 'expo-router';
+import React from 'react';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import {
+  Card,
+  H1,
+  H3,
+  Paragraph,
+  ScrollView,
+  Theme,
+  YStack,
+  XStack,
+} from 'tamagui';
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+import { mockEntries } from '@/constants/mockData';
+import { Fonts } from '@/constants/theme';
+import { IconSymbol } from '@/components/ui/icon-symbol';
 
-export default function HomeScreen() {
+export default function HistoryScreen() {
+  const router = useRouter();
+
+  const formatDate = (dateString: string) => {
+    const date = new Date(dateString);
+    return date.toLocaleDateString(undefined, {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    });
+  };
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+    <Theme name="paper">
+      <SafeAreaView style={{ flex: 1, backgroundColor: 'var(--paper1)' }}>
+        <ScrollView flex={1} bg="$background">
+          <YStack p="$4" gap="$4">
+            <H1
+              color="$color"
+              style={{
+                fontFamily: Fonts.rounded,
+                marginTop: 20,
+              }}
+            >
+              History
+            </H1>
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+            <YStack gap="$4">
+              {mockEntries.map((entry) => (
+                <Card
+                  key={entry.id}
+                  elevate
+                  p="$4"
+                  backgroundColor="$background"
+                  onPress={() => router.push(`/journal/${entry.id}`)}
+                >
+                  <YStack gap="$2">
+                    <XStack justifyContent="space-between" alignItems="center">
+                      <Paragraph color="$color" opacity={0.6} size="$2">
+                        {formatDate(entry.date)}
+                      </Paragraph>
+                      <IconSymbol name="chevron.right" size={16} color="var(--paper12)" />
+                    </XStack>
+                    <H3 color="$color" style={{ fontFamily: Fonts.serif }}>
+                      {entry.title}
+                    </H3>
+                    <Paragraph color="$color" numberOfLines={2} opacity={0.8}>
+                      {entry.content}
+                    </Paragraph>
+                  </YStack>
+                </Card>
+              ))}
+            </YStack>
+          </YStack>
+        </ScrollView>
+      </SafeAreaView>
+    </Theme>
   );
 }
-
-const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
-  },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
-  },
-});

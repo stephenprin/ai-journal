@@ -16,6 +16,7 @@ import {
   Paragraph,
   ScrollView,
   Spacer,
+  Theme,
   XStack,
   YStack,
 } from "tamagui";
@@ -77,8 +78,13 @@ export default function Page() {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: "#ffffff" }}>
-      <ScrollView flex={1} bg="$background" contentContainerStyle={{ flex: 1 }}>
+    <Theme name="paper">
+      <SafeAreaView style={{ flex: 1, backgroundColor: "var(--paper1)" }}>
+        <ScrollView
+          flex={1}
+          bg="$background"
+          contentContainerStyle={{ flex: 1 }}
+        >
         <YStack
           flex={1}
           p="$4"
@@ -168,7 +174,8 @@ export default function Page() {
             </Button>
           </XStack>
         </YStack>
-      </ScrollView>
-    </SafeAreaView>
+        </ScrollView>
+      </SafeAreaView>
+    </Theme>
   );
 }
