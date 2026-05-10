@@ -13,11 +13,14 @@ import {
   Paragraph,
   ScrollView,
   Spacer,
+  Theme,
+  useTheme,
   XStack,
   YStack,
 } from "tamagui";
 
 export default function SignUpScreen() {
+  const theme = useTheme();
   const { isLoaded, signUp, setActive } = useSignUp();
   const router = useRouter();
 
@@ -51,7 +54,7 @@ export default function SignUpScreen() {
       // See https://clerk.com/docs/custom-flows/error-handling
       // for more info on error handling
       console.error(JSON.stringify(err, null, 2));
-      if (err.errors.contain("Data breach")) {
+      if (err.errors?.some((e: any) => e.message.includes("Data breach"))) {
         showModal({
         type: "alert",
         title: "Whoops",
@@ -107,8 +110,9 @@ export default function SignUpScreen() {
 
   if (pendingVerification) {
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: "#ffffff" }}>
-        <ScrollView
+      <SafeAreaView style={{ flex: 1, backgroundColor: theme.background.get() }}>
+        <Theme name="paper">
+          <ScrollView
           flex={1}
           bg="$background"
           contentContainerStyle={{ flex: 1 }}
@@ -185,15 +189,21 @@ export default function SignUpScreen() {
               </Button>
             </XStack>
           </YStack>
-        </ScrollView>
+            </ScrollView>
+          </Theme>
       </SafeAreaView>
     );
   }
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: "#ffffff" }}>
-      <ScrollView flex={1} bg="$background" contentContainerStyle={{ flex: 1 }}>
-        <YStack
+    <SafeAreaView style={{ flex: 1, backgroundColor: theme.background.get() }}>
+      <Theme name="paper">
+        <ScrollView
+          flex={1}
+          bg="$background"
+          contentContainerStyle={{ flex: 1 }}
+        >
+          <YStack
           flex={1}
           p="$4"
           gap="$4"
@@ -279,8 +289,9 @@ export default function SignUpScreen() {
               Sign In
             </Button>
           </XStack>
-        </YStack>
-      </ScrollView>
+          </YStack>
+        </ScrollView>
+      </Theme>
     </SafeAreaView>
   );
 }
