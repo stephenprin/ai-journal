@@ -13,11 +13,14 @@ import {
   Paragraph,
   ScrollView,
   Spacer,
+  Theme,
   XStack,
   YStack,
+  useTheme,
 } from "tamagui";
 
 export default function SignUpScreen() {
+  const theme = useTheme();
   const { isLoaded, signUp, setActive } = useSignUp();
   const router = useRouter();
 
@@ -47,23 +50,23 @@ export default function SignUpScreen() {
       // Set 'pendingVerification' to true to display second form
       // and capture OTP code
       setPendingVerification(true);
-    } catch (err:any) {
+    } catch (err: any) {
       // See https://clerk.com/docs/custom-flows/error-handling
       // for more info on error handling
       console.error(JSON.stringify(err, null, 2));
-      if (err.errors.contain("Data breach")) {
+      if (err.errors?.some((e: any) => e.message?.includes("Data breach"))) {
         showModal({
-        type: "alert",
-        title: "Whoops",
-        description: "Password is weak, please change it",
-      });
+          type: "alert",
+          title: "Whoops",
+          description: "Password is weak, please change it",
+        });
+      } else {
+        showModal({
+          type: "alert",
+          title: "Whoops",
+          description: "Whoops an error occurred, please try again!",
+        });
       }
-
-      showModal({
-        type: "alert",
-        title: "Whoops",
-        description: "Whoops an error occurred, please try again!",
-      });
     } finally {
       setIsLoading(false);
     }
@@ -107,12 +110,15 @@ export default function SignUpScreen() {
 
   if (pendingVerification) {
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: "#ffffff" }}>
-        <ScrollView
-          flex={1}
-          bg="$background"
-          contentContainerStyle={{ flex: 1 }}
+      <Theme name="paper">
+        <SafeAreaView
+          style={{ flex: 1, backgroundColor: theme.background.get() }}
         >
+          <ScrollView
+            flex={1}
+            bg="$background"
+            contentContainerStyle={{ flex: 1 }}
+          >
           <YStack
             flex={1}
             p="$4"
@@ -184,15 +190,23 @@ export default function SignUpScreen() {
                 Resend
               </Button>
             </XStack>
-          </YStack>
-        </ScrollView>
-      </SafeAreaView>
+            </YStack>
+          </ScrollView>
+        </SafeAreaView>
+      </Theme>
     );
   }
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: "#ffffff" }}>
-      <ScrollView flex={1} bg="$background" contentContainerStyle={{ flex: 1 }}>
+    <Theme name="paper">
+      <SafeAreaView
+        style={{ flex: 1, backgroundColor: theme.background.get() }}
+      >
+        <ScrollView
+          flex={1}
+          bg="$background"
+          contentContainerStyle={{ flex: 1 }}
+        >
         <YStack
           flex={1}
           p="$4"
@@ -280,7 +294,8 @@ export default function SignUpScreen() {
             </Button>
           </XStack>
         </YStack>
-      </ScrollView>
-    </SafeAreaView>
+        </ScrollView>
+      </SafeAreaView>
+    </Theme>
   );
 }
