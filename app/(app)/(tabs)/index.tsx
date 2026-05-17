@@ -1,98 +1,65 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
-
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
+import React from 'react';
+import { FlatList } from 'react-native';
 import { Link } from 'expo-router';
+import { YStack, Text, Theme, Card, H4, Paragraph, useTheme, XStack } from 'tamagui';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { mockEntries, JournalEntry } from '@/constants/mockData';
+import { Fonts } from '@/constants/theme';
+import { IconSymbol } from '@/components/ui/icon-symbol';
 
-export default function HomeScreen() {
+export default function HistoryScreen() {
+  const theme = useTheme();
+
+  const renderItem = ({ item }: { item: JournalEntry }) => (
+    <Link href={`/journal/${item.id}`} asChild>
+      <Card
+        elevate
+        size="$4"
+        bordered
+        mb="$3"
+        pressStyle={{ scale: 0.98 }}
+        backgroundColor="$background"
+      >
+        <Card.Header padded>
+          <XStack jc="space-between" ai="center">
+            <YStack f={1}>
+              <H4 style={{ fontFamily: Fonts.rounded }}>{item.title}</H4>
+              <Paragraph theme="alt2" size="$2">
+                {new Date(item.date).toLocaleDateString()}
+              </Paragraph>
+            </YStack>
+            <IconSymbol name="chevron.right" size={20} color={theme.color.get()} />
+          </XStack>
+        </Card.Header>
+        <Card.Footer padded>
+          <Paragraph numberOfLines={2} style={{ fontFamily: Fonts.serif }}>
+            {item.content}
+          </Paragraph>
+        </Card.Footer>
+      </Card>
+    </Link>
+  );
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
-
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+    <Theme name="paper">
+      <SafeAreaView style={{ flex: 1, backgroundColor: theme.background.get() }}>
+        <YStack f={1} p="$4">
+          <Text
+            fontSize="$9"
+            fontWeight="bold"
+            mb="$4"
+            style={{ fontFamily: Fonts.rounded }}
+          >
+            History
+          </Text>
+          <FlatList
+            data={mockEntries}
+            renderItem={renderItem}
+            keyExtractor={(item) => item.id}
+            showsVerticalScrollIndicator={false}
+          />
+        </YStack>
+      </SafeAreaView>
+    </Theme>
   );
 }
-
-const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
-  },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
-  },
-});
