@@ -18,6 +18,12 @@ export default function Layout() {
             headerShown: false,
           }}
         />
+        <Stack.Screen
+          name="journal/[id]"
+          options={{
+            title: "Entry",
+          }}
+        />
       </Stack.Protected>
 
       <Stack.Protected guard={!isSignedIn}>

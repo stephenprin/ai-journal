@@ -16,11 +16,14 @@ import {
   Paragraph,
   ScrollView,
   Spacer,
+  Theme,
   XStack,
   YStack,
+  useTheme,
 } from "tamagui";
 
 export default function Page() {
+  const theme = useTheme();
   const { signIn, setActive, isLoaded } = useSignIn();
   const router = useRouter();
 
@@ -77,14 +80,15 @@ export default function Page() {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: "#ffffff" }}>
-      <ScrollView flex={1} bg="$background" contentContainerStyle={{ flex: 1 }}>
-        <YStack
-          flex={1}
-          p="$4"
-          gap="$4"
-          style={{ justifyContent: "center", minHeight: "100%" }}
-        >
+    <Theme name="paper">
+      <SafeAreaView style={{ flex: 1, backgroundColor: theme.background.get() }}>
+        <ScrollView flex={1} bg="$background" contentContainerStyle={{ flex: 1 }}>
+          <YStack
+            flex={1}
+            p="$4"
+            gap="$4"
+            style={{ justifyContent: "center", minHeight: "100%" }}
+          >
           <Logo />
 
           <YStack gap="$2" style={{ alignItems: "center" }}>
@@ -167,8 +171,9 @@ export default function Page() {
               Sign Up
             </Button>
           </XStack>
-        </YStack>
-      </ScrollView>
-    </SafeAreaView>
+          </YStack>
+        </ScrollView>
+      </SafeAreaView>
+    </Theme>
   );
 }
