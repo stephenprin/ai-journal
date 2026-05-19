@@ -16,13 +16,16 @@ import {
   Paragraph,
   ScrollView,
   Spacer,
+  Theme,
   XStack,
   YStack,
+  useTheme,
 } from "tamagui";
 
 export default function Page() {
   const { signIn, setActive, isLoaded } = useSignIn();
   const router = useRouter();
+  const theme = useTheme();
 
   const [emailAddress, setEmailAddress] = useState("");
   const [password, setPassword] = useState("");
@@ -77,98 +80,100 @@ export default function Page() {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: "#ffffff" }}>
-      <ScrollView flex={1} bg="$background" contentContainerStyle={{ flex: 1 }}>
-        <YStack
-          flex={1}
-          p="$4"
-          gap="$4"
-          style={{ justifyContent: "center", minHeight: "100%" }}
-        >
-          <Logo />
+    <Theme name="paper">
+      <SafeAreaView style={{ flex: 1, backgroundColor: theme.background.get() }}>
+        <ScrollView flex={1} bg="$background" contentContainerStyle={{ flex: 1 }}>
+          <YStack
+            flex={1}
+            p="$4"
+            gap="$4"
+            style={{ justifyContent: "center", minHeight: "100%" }}
+          >
+            <Logo />
 
-          <YStack gap="$2" style={{ alignItems: "center" }}>
-            <H1 color="$color" style={{ textAlign: "center" }}>
-              Welcome
-            </H1>
-            <Paragraph
-              color="$color"
-              opacity={0.7}
-              style={{ textAlign: "center" }}
+            <YStack gap="$2" style={{ alignItems: "center" }}>
+              <H1 color="$color" style={{ textAlign: "center" }}>
+                Welcome
+              </H1>
+              <Paragraph
+                color="$color"
+                opacity={0.7}
+                style={{ textAlign: "center" }}
+              >
+                Sign in to Journal.ai to continue
+              </Paragraph>
+            </YStack>
+
+            <Card elevate padding="$4" gap="$2" backgroundColor="$background">
+              <YStack gap="$2">
+                <YStack gap="$2">
+                  <Label color="$color">Email Address</Label>
+                  <Input
+                    autoCapitalize="none"
+                    keyboardType="email-address"
+                    value={emailAddress}
+                    placeholder="Enter your email"
+                    onChangeText={setEmailAddress}
+                    borderColor="$borderColor"
+                    focusStyle={{
+                      borderColor: "$paper10",
+                    }}
+                  />
+                </YStack>
+
+                <YStack gap="$2">
+                  <Label color="$color">Password</Label>
+                  <Input
+                    secureTextEntry
+                    value={password}
+                    placeholder="Enter your password"
+                    onChangeText={setPassword}
+                    borderColor="$borderColor"
+                    focusStyle={{
+                      borderColor: "$paper10",
+                    }}
+                  />
+                </YStack>
+
+                <Spacer size="$2" />
+
+                <Button
+                  size="$4"
+                  bg="$paper6"
+                  color="white"
+                  borderColor="$paper6"
+                  onPress={onSignInPress}
+                  disabled={!isLoaded || isLoading}
+                  opacity={!isLoaded || isLoading ? 0.5 : 1}
+                >
+                  {isLoading ? "Signing in..." : "Sign In"}
+                </Button>
+
+                <SignInWithGoogle />
+              </YStack>
+            </Card>
+
+            <XStack
+              gap="$2"
+              style={{ justifyContent: "center", alignItems: "center" }}
             >
-              Sign in to Journal.ai to continue
-            </Paragraph>
-          </YStack>
-
-          <Card elevate padding="$4" gap="$2" backgroundColor="$background">
-            <YStack gap="$2">
-              <YStack gap="$2">
-                <Label color="$color">Email Address</Label>
-                <Input
-                  autoCapitalize="none"
-                  keyboardType="email-address"
-                  value={emailAddress}
-                  placeholder="Enter your email"
-                  onChangeText={setEmailAddress}
-                  borderColor="$borderColor"
-                  focusStyle={{
-                    borderColor: "$paper10",
-                  }}
-                />
-              </YStack>
-
-              <YStack gap="$2">
-                <Label color="$color">Password</Label>
-                <Input
-                  secureTextEntry
-                  value={password}
-                  placeholder="Enter your password"
-                  onChangeText={setPassword}
-                  borderColor="$borderColor"
-                  focusStyle={{
-                    borderColor: "$paper10",
-                  }}
-                />
-              </YStack>
-
-              <Spacer size="$2" />
+              <Paragraph color="$color" opacity={0.7}>
+                Don&apos;t have an account?
+              </Paragraph>
 
               <Button
-                size="$4"
-                bg="#b97a57"
-                color="white"
-                borderColor="#b97a57"
-                onPress={onSignInPress}
-                disabled={!isLoaded || isLoading}
-                opacity={!isLoaded || isLoading ? 0.5 : 1}
+                variant="outlined"
+                size="$3"
+                borderColor="$paper6"
+                color="$paper6"
+                onPress={() => router.push("/(app)/sign-up")}
               >
-                {isLoading ? "Signing in..." : "Sign In"}
+                Sign Up
               </Button>
-
-              <SignInWithGoogle />
-            </YStack>
-          </Card>
-
-          <XStack
-            gap="$2"
-            style={{ justifyContent: "center", alignItems: "center" }}
-          >
-            <Paragraph color="$color" opacity={0.7}>
-              Don&apos;t have an account?
-            </Paragraph>
-
-            <Button
-              variant="outlined"
-              size="$3"
-              borderColor="#b97a57"
-              color="#b97a57"
-              onPress={() => router.push("/(app)/sign-up")}
-            >
-              Sign Up
-            </Button>
-          </XStack>
-        </YStack>
-      </ScrollView>
-    </SafeAreaView>
+            </XStack>
+          </YStack>
+        </ScrollView>
+      </SafeAreaView>
+    </Theme>
   );
 }
