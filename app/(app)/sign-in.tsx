@@ -16,8 +16,10 @@ import {
   Paragraph,
   ScrollView,
   Spacer,
+  Theme,
   XStack,
   YStack,
+  useTheme,
 } from "tamagui";
 
 export default function Page() {
@@ -77,7 +79,46 @@ export default function Page() {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: "#ffffff" }}>
+    <Theme name="paper">
+      <SignInContent
+        emailAddress={emailAddress}
+        setEmailAddress={setEmailAddress}
+        password={password}
+        setPassword={setPassword}
+        onSignInPress={onSignInPress}
+        isLoading={isLoading}
+        isLoaded={isLoaded}
+        router={router}
+      />
+    </Theme>
+  );
+}
+
+interface SignInContentProps {
+  emailAddress: string;
+  setEmailAddress: (text: string) => void;
+  password: string;
+  setPassword: (text: string) => void;
+  onSignInPress: () => Promise<void>;
+  isLoading: boolean;
+  isLoaded: boolean;
+  router: any;
+}
+
+function SignInContent({
+  emailAddress,
+  setEmailAddress,
+  password,
+  setPassword,
+  onSignInPress,
+  isLoading,
+  isLoaded,
+  router,
+}: SignInContentProps) {
+  const theme = useTheme();
+
+  return (
+    <SafeAreaView style={{ flex: 1, backgroundColor: theme.background.get() }}>
       <ScrollView flex={1} bg="$background" contentContainerStyle={{ flex: 1 }}>
         <YStack
           flex={1}
@@ -135,9 +176,9 @@ export default function Page() {
 
               <Button
                 size="$4"
-                bg="#b97a57"
+                bg="$paper6"
                 color="white"
-                borderColor="#b97a57"
+                borderColor="$paper6"
                 onPress={onSignInPress}
                 disabled={!isLoaded || isLoading}
                 opacity={!isLoaded || isLoading ? 0.5 : 1}
@@ -160,8 +201,8 @@ export default function Page() {
             <Button
               variant="outlined"
               size="$3"
-              borderColor="#b97a57"
-              color="#b97a57"
+              borderColor="$paper6"
+              color="$paper6"
               onPress={() => router.push("/(app)/sign-up")}
             >
               Sign Up
