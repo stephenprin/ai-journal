@@ -13,8 +13,10 @@ import {
   Paragraph,
   ScrollView,
   Spacer,
+  Theme,
   XStack,
   YStack,
+  useTheme,
 } from "tamagui";
 
 export default function SignUpScreen() {
@@ -47,16 +49,17 @@ export default function SignUpScreen() {
       // Set 'pendingVerification' to true to display second form
       // and capture OTP code
       setPendingVerification(true);
-    } catch (err:any) {
+    } catch (err: any) {
       // See https://clerk.com/docs/custom-flows/error-handling
       // for more info on error handling
       console.error(JSON.stringify(err, null, 2));
-      if (err.errors.contain("Data breach")) {
+      if (err.errors?.some((e: any) => e.message.includes("Data breach"))) {
         showModal({
-        type: "alert",
-        title: "Whoops",
-        description: "Password is weak, please change it",
-      });
+          type: "alert",
+          title: "Whoops",
+          description: "Password is weak, please change it",
+        });
+        return;
       }
 
       showModal({
@@ -107,91 +110,160 @@ export default function SignUpScreen() {
 
   if (pendingVerification) {
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: "#ffffff" }}>
-        <ScrollView
-          flex={1}
-          bg="$background"
-          contentContainerStyle={{ flex: 1 }}
-        >
-          <YStack
-            flex={1}
-            p="$4"
-            gap="$4"
-            style={{ justifyContent: "center", minHeight: "100%" }}
-          >
-            <Logo />
-
-            <YStack gap="$2" style={{ alignItems: "center" }}>
-              <H1 color="$color" style={{ textAlign: "center" }}>
-                Verify Your Email
-              </H1>
-              <Paragraph
-                color="$color"
-                opacity={0.7}
-                style={{ textAlign: "center" }}
-              >
-                We&apos;ve sent a verification code to {emailAddress}
-              </Paragraph>
-            </YStack>
-
-            <Card elevate padding="$4" gap="$2" backgroundColor="$background">
-              <YStack gap="$2">
-                <YStack gap="$2">
-                  <Label color="$color">Verification Code</Label>
-                  <Input
-                    value={code}
-                    placeholder="Enter verification code"
-                    onChangeText={setCode}
-                    borderColor="$borderColor"
-                    focusStyle={{
-                      borderColor: "$paper10",
-                    }}
-                    keyboardType="numeric"
-                    autoComplete="one-time-code"
-                  />
-                </YStack>
-
-                <Spacer />
-
-                <Button
-                  size="$4"
-                  bg="#b97a57"
-                  color="white"
-                  borderColor="#b97a57"
-                  onPress={onVerifyPress}
-                  disabled={!isLoaded || isLoading}
-                  opacity={!isLoaded || isLoading ? 0.5 : 1}
-                >
-                  {isLoading ? "Verifying..." : "Verify Email"}
-                </Button>
-              </YStack>
-            </Card>
-
-            <XStack
-              gap="$2"
-              style={{ justifyContent: "center", alignItems: "center" }}
-            >
-              <Paragraph color="$color" opacity={0.7}>
-                Didn&apos;t receive the code?
-              </Paragraph>
-              <Button
-                variant="outlined"
-                size="$3"
-                borderColor="#b97a57"
-                color="#b97a57"
-                onPress={() => setPendingVerification(false)}
-              >
-                Resend
-              </Button>
-            </XStack>
-          </YStack>
-        </ScrollView>
-      </SafeAreaView>
+      <Theme name="paper">
+        <VerifyContent
+          emailAddress={emailAddress}
+          code={code}
+          setCode={setCode}
+          onVerifyPress={onVerifyPress}
+          isLoading={isLoading}
+          isLoaded={isLoaded}
+          setPendingVerification={setPendingVerification}
+        />
+      </Theme>
     );
   }
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: "#ffffff" }}>
+    <Theme name="paper">
+      <SignUpContent
+        emailAddress={emailAddress}
+        setEmailAddress={setEmailAddress}
+        password={password}
+        setPassword={setPassword}
+        onSignUpPress={onSignUpPress}
+        isLoading={isLoading}
+        isLoaded={isLoaded}
+        router={router}
+      />
+    </Theme>
+  );
+}
+
+interface VerifyContentProps {
+  emailAddress: string;
+  code: string;
+  setCode: (text: string) => void;
+  onVerifyPress: () => Promise<void>;
+  isLoading: boolean;
+  isLoaded: boolean;
+  setPendingVerification: (val: boolean) => void;
+}
+
+function VerifyContent({
+  emailAddress,
+  code,
+  setCode,
+  onVerifyPress,
+  isLoading,
+  isLoaded,
+  setPendingVerification,
+}: VerifyContentProps) {
+  const theme = useTheme();
+  return (
+    <SafeAreaView style={{ flex: 1, backgroundColor: theme.background.get() }}>
+      <ScrollView flex={1} bg="$background" contentContainerStyle={{ flex: 1 }}>
+        <YStack
+          flex={1}
+          p="$4"
+          gap="$4"
+          style={{ justifyContent: "center", minHeight: "100%" }}
+        >
+          <Logo />
+
+          <YStack gap="$2" style={{ alignItems: "center" }}>
+            <H1 color="$color" style={{ textAlign: "center" }}>
+              Verify Your Email
+            </H1>
+            <Paragraph
+              color="$color"
+              opacity={0.7}
+              style={{ textAlign: "center" }}
+            >
+              We&apos;ve sent a verification code to {emailAddress}
+            </Paragraph>
+          </YStack>
+
+          <Card elevate padding="$4" gap="$2" backgroundColor="$background">
+            <YStack gap="$2">
+              <YStack gap="$2">
+                <Label color="$color">Verification Code</Label>
+                <Input
+                  value={code}
+                  placeholder="Enter verification code"
+                  onChangeText={setCode}
+                  borderColor="$borderColor"
+                  focusStyle={{
+                    borderColor: "$paper10",
+                  }}
+                  keyboardType="numeric"
+                  autoComplete="one-time-code"
+                />
+              </YStack>
+
+              <Spacer />
+
+              <Button
+                size="$4"
+                bg="$paper6"
+                color="white"
+                borderColor="$paper6"
+                onPress={onVerifyPress}
+                disabled={!isLoaded || isLoading}
+                opacity={!isLoaded || isLoading ? 0.5 : 1}
+              >
+                {isLoading ? "Verifying..." : "Verify Email"}
+              </Button>
+            </YStack>
+          </Card>
+
+          <XStack
+            gap="$2"
+            style={{ justifyContent: "center", alignItems: "center" }}
+          >
+            <Paragraph color="$color" opacity={0.7}>
+              Didn&apos;t receive the code?
+            </Paragraph>
+            <Button
+              variant="outlined"
+              size="$3"
+              borderColor="$paper6"
+              color="$paper6"
+              onPress={() => setPendingVerification(false)}
+            >
+              Resend
+            </Button>
+          </XStack>
+        </YStack>
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+interface SignUpContentProps {
+  emailAddress: string;
+  setEmailAddress: (text: string) => void;
+  password: string;
+  setPassword: (text: string) => void;
+  onSignUpPress: () => Promise<void>;
+  isLoading: boolean;
+  isLoaded: boolean;
+  router: any;
+}
+
+function SignUpContent({
+  emailAddress,
+  setEmailAddress,
+  password,
+  setPassword,
+  onSignUpPress,
+  isLoading,
+  isLoaded,
+  router,
+}: SignUpContentProps) {
+  const theme = useTheme();
+  return (
+    <SafeAreaView style={{ flex: 1, backgroundColor: theme.background.get() }}>
       <ScrollView flex={1} bg="$background" contentContainerStyle={{ flex: 1 }}>
         <YStack
           flex={1}
@@ -249,9 +321,9 @@ export default function SignUpScreen() {
 
               <Button
                 size="$4"
-                bg="#b97a57"
+                bg="$paper6"
                 color="white"
-                borderColor="#b97a57"
+                borderColor="$paper6"
                 onPress={onSignUpPress}
                 disabled={!isLoaded || isLoading}
                 opacity={!isLoaded || isLoading ? 0.5 : 1}
@@ -272,8 +344,8 @@ export default function SignUpScreen() {
             <Button
               variant="outlined"
               size="$3"
-              borderColor="#b97a57"
-              color="#b97a57"
+              borderColor="$paper6"
+              color="$paper6"
               onPress={() => router.push("/(app)/sign-in")}
             >
               Sign In
