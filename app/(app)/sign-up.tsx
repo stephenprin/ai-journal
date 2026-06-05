@@ -13,11 +13,13 @@ import {
   Paragraph,
   ScrollView,
   Spacer,
+  Theme,
   XStack,
   YStack,
+  useTheme,
 } from "tamagui";
 
-export default function SignUpScreen() {
+const SignUpContent = () => {
   const { isLoaded, signUp, setActive } = useSignUp();
   const router = useRouter();
 
@@ -28,6 +30,7 @@ export default function SignUpScreen() {
   const [isLoading, setIsLoading] = React.useState(false);
 
   const { showModal } = useModal();
+  const theme = useTheme();
 
   // Handle submission of sign-up form
   const onSignUpPress = async () => {
@@ -47,16 +50,16 @@ export default function SignUpScreen() {
       // Set 'pendingVerification' to true to display second form
       // and capture OTP code
       setPendingVerification(true);
-    } catch (err:any) {
+    } catch (err: any) {
       // See https://clerk.com/docs/custom-flows/error-handling
       // for more info on error handling
       console.error(JSON.stringify(err, null, 2));
-      if (err.errors.contain("Data breach")) {
+      if (err.errors.some((e: any) => e.message.includes("Data breach"))) {
         showModal({
-        type: "alert",
-        title: "Whoops",
-        description: "Password is weak, please change it",
-      });
+          type: "alert",
+          title: "Whoops",
+          description: "Password is weak, please change it",
+        });
       }
 
       showModal({
@@ -107,7 +110,7 @@ export default function SignUpScreen() {
 
   if (pendingVerification) {
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: "#ffffff" }}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: theme.background.get() }}>
         <ScrollView
           flex={1}
           bg="$background"
@@ -155,9 +158,9 @@ export default function SignUpScreen() {
 
                 <Button
                   size="$4"
-                  bg="#b97a57"
+                  bg="$paper6"
                   color="white"
-                  borderColor="#b97a57"
+                  borderColor="$paper6"
                   onPress={onVerifyPress}
                   disabled={!isLoaded || isLoading}
                   opacity={!isLoaded || isLoading ? 0.5 : 1}
@@ -177,8 +180,8 @@ export default function SignUpScreen() {
               <Button
                 variant="outlined"
                 size="$3"
-                borderColor="#b97a57"
-                color="#b97a57"
+                borderColor="$paper6"
+                color="$paper6"
                 onPress={() => setPendingVerification(false)}
               >
                 Resend
@@ -191,7 +194,7 @@ export default function SignUpScreen() {
   }
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: "#ffffff" }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: theme.background.get() }}>
       <ScrollView flex={1} bg="$background" contentContainerStyle={{ flex: 1 }}>
         <YStack
           flex={1}
@@ -249,9 +252,9 @@ export default function SignUpScreen() {
 
               <Button
                 size="$4"
-                bg="#b97a57"
+                bg="$paper6"
                 color="white"
-                borderColor="#b97a57"
+                borderColor="$paper6"
                 onPress={onSignUpPress}
                 disabled={!isLoaded || isLoading}
                 opacity={!isLoaded || isLoading ? 0.5 : 1}
@@ -272,8 +275,8 @@ export default function SignUpScreen() {
             <Button
               variant="outlined"
               size="$3"
-              borderColor="#b97a57"
-              color="#b97a57"
+              borderColor="$paper6"
+              color="$paper6"
               onPress={() => router.push("/(app)/sign-in")}
             >
               Sign In
@@ -282,5 +285,13 @@ export default function SignUpScreen() {
         </YStack>
       </ScrollView>
     </SafeAreaView>
+  );
+};
+
+export default function SignUpScreen() {
+  return (
+    <Theme name="paper">
+      <SignUpContent />
+    </Theme>
   );
 }
