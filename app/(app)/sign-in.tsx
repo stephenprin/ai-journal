@@ -16,13 +16,16 @@ import {
   Paragraph,
   ScrollView,
   Spacer,
+  Theme,
   XStack,
   YStack,
+  useTheme,
 } from "tamagui";
 
-export default function Page() {
+function SignInContent() {
   const { signIn, setActive, isLoaded } = useSignIn();
   const router = useRouter();
+  const theme = useTheme();
 
   const [emailAddress, setEmailAddress] = useState("");
   const [password, setPassword] = useState("");
@@ -30,32 +33,23 @@ export default function Page() {
 
   const { showModal } = useModal();
 
-  // Handle the submission of the sign-in form
   const onSignInPress = async () => {
     if (!isLoaded) return;
     setIsLoading(true);
 
-    // Start the sign-in process using the email and password provided
     try {
       const signInAttempt = await signIn.create({
         identifier: emailAddress,
         password,
       });
 
-      // If sign-in process is complete, set the created session as active
-      // and redirect the user
       if (signInAttempt.status === "complete") {
         await setActive({ session: signInAttempt.createdSessionId });
         router.replace("/");
       } else {
-        // If the status isn't complete, check why. User might need to
-        // complete further steps.
         console.error(JSON.stringify(signInAttempt, null, 2));
       }
     } catch (err) {
-      // See https://clerk.com/docs/custom-flows/error-handling
-      // for more info on error handling
-
       const clerkError = isClerkAPIResponseError(err)
         ? (err as ClerkAPIResponseError)
         : null;
@@ -77,7 +71,7 @@ export default function Page() {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: "#ffffff" }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: theme.background.get() }}>
       <ScrollView flex={1} bg="$background" contentContainerStyle={{ flex: 1 }}>
         <YStack
           flex={1}
@@ -135,9 +129,9 @@ export default function Page() {
 
               <Button
                 size="$4"
-                bg="#b97a57"
+                bg="$paper6"
                 color="white"
-                borderColor="#b97a57"
+                borderColor="$paper6"
                 onPress={onSignInPress}
                 disabled={!isLoaded || isLoading}
                 opacity={!isLoaded || isLoading ? 0.5 : 1}
@@ -160,8 +154,8 @@ export default function Page() {
             <Button
               variant="outlined"
               size="$3"
-              borderColor="#b97a57"
-              color="#b97a57"
+              borderColor="$paper6"
+              color="$paper6"
               onPress={() => router.push("/(app)/sign-up")}
             >
               Sign Up
@@ -170,5 +164,13 @@ export default function Page() {
         </YStack>
       </ScrollView>
     </SafeAreaView>
+  );
+}
+
+export default function Page() {
+  return (
+    <Theme name="paper">
+      <SignInContent />
+    </Theme>
   );
 }
