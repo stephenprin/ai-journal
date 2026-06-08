@@ -16,8 +16,10 @@ import {
   Paragraph,
   ScrollView,
   Spacer,
+  Theme,
   XStack,
   YStack,
+  useTheme,
 } from "tamagui";
 
 export default function Page() {
@@ -77,7 +79,44 @@ export default function Page() {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: "#ffffff" }}>
+    <Theme name="paper">
+      <SignInContent
+        emailAddress={emailAddress}
+        setEmailAddress={setEmailAddress}
+        password={password}
+        setPassword={setPassword}
+        onSignInPress={onSignInPress}
+        isLoaded={isLoaded}
+        isLoading={isLoading}
+      />
+    </Theme>
+  );
+}
+
+interface SignInContentProps {
+  emailAddress: string;
+  setEmailAddress: (val: string) => void;
+  password: string;
+  setPassword: (val: string) => void;
+  onSignInPress: () => void;
+  isLoaded: boolean;
+  isLoading: boolean;
+}
+
+function SignInContent({
+  emailAddress,
+  setEmailAddress,
+  password,
+  setPassword,
+  onSignInPress,
+  isLoaded,
+  isLoading,
+}: SignInContentProps) {
+  const router = useRouter();
+  const theme = useTheme();
+
+  return (
+    <SafeAreaView style={{ flex: 1, backgroundColor: theme.background.get() }}>
       <ScrollView flex={1} bg="$background" contentContainerStyle={{ flex: 1 }}>
         <YStack
           flex={1}
