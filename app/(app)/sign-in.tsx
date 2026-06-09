@@ -16,68 +16,36 @@ import {
   Paragraph,
   ScrollView,
   Spacer,
+  Theme,
   XStack,
   YStack,
+  useTheme,
 } from "tamagui";
 
-export default function Page() {
-  const { signIn, setActive, isLoaded } = useSignIn();
+interface SignInContentProps {
+  emailAddress: string;
+  setEmailAddress: (email: string) => void;
+  password: string;
+  setPassword: (password: string) => void;
+  onSignInPress: () => void;
+  isLoading: boolean;
+  isLoaded: boolean;
+}
+
+const SignInContent = ({
+  emailAddress,
+  setEmailAddress,
+  password,
+  setPassword,
+  onSignInPress,
+  isLoading,
+  isLoaded,
+}: SignInContentProps) => {
   const router = useRouter();
-
-  const [emailAddress, setEmailAddress] = useState("");
-  const [password, setPassword] = useState("");
-  const [isLoading, setIsLoading] = useState(false);
-
-  const { showModal } = useModal();
-
-  // Handle the submission of the sign-in form
-  const onSignInPress = async () => {
-    if (!isLoaded) return;
-    setIsLoading(true);
-
-    // Start the sign-in process using the email and password provided
-    try {
-      const signInAttempt = await signIn.create({
-        identifier: emailAddress,
-        password,
-      });
-
-      // If sign-in process is complete, set the created session as active
-      // and redirect the user
-      if (signInAttempt.status === "complete") {
-        await setActive({ session: signInAttempt.createdSessionId });
-        router.replace("/");
-      } else {
-        // If the status isn't complete, check why. User might need to
-        // complete further steps.
-        console.error(JSON.stringify(signInAttempt, null, 2));
-      }
-    } catch (err) {
-      // See https://clerk.com/docs/custom-flows/error-handling
-      // for more info on error handling
-
-      const clerkError = isClerkAPIResponseError(err)
-        ? (err as ClerkAPIResponseError)
-        : null;
-
-      showModal({
-        type: "dialog",
-        title: "Error",
-        description:
-          clerkError?.errors[0]?.longMessage ||
-          clerkError?.errors[0]?.message ||
-          "Whoops an error occurred, please try again!",
-        onCancel: () => {
-          setIsLoading(false);
-        },
-      });
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  const theme = useTheme();
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: "#ffffff" }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: theme.background.get() }}>
       <ScrollView flex={1} bg="$background" contentContainerStyle={{ flex: 1 }}>
         <YStack
           flex={1}
@@ -170,5 +138,76 @@ export default function Page() {
         </YStack>
       </ScrollView>
     </SafeAreaView>
+  );
+};
+
+export default function Page() {
+  const { signIn, setActive, isLoaded } = useSignIn();
+  const router = useRouter();
+
+  const [emailAddress, setEmailAddress] = useState("");
+  const [password, setPassword] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+
+  const { showModal } = useModal();
+
+  // Handle the submission of the sign-in form
+  const onSignInPress = async () => {
+    if (!isLoaded) return;
+    setIsLoading(true);
+
+    // Start the sign-in process using the email and password provided
+    try {
+      const signInAttempt = await signIn.create({
+        identifier: emailAddress,
+        password,
+      });
+
+      // If sign-in process is complete, set the created session as active
+      // and redirect the user
+      if (signInAttempt.status === "complete") {
+        await setActive({ session: signInAttempt.createdSessionId });
+        router.replace("/");
+      } else {
+        // If the status isn't complete, check why. User might need to
+        // complete further steps.
+        console.error(JSON.stringify(signInAttempt, null, 2));
+      }
+    } catch (err) {
+      // See https://clerk.com/docs/custom-flows/error-handling
+      // for more info on error handling
+
+      const clerkError = isClerkAPIResponseError(err)
+        ? (err as ClerkAPIResponseError)
+        : null;
+
+      showModal({
+        type: "dialog",
+        title: "Error",
+        description:
+          clerkError?.errors[0]?.longMessage ||
+          clerkError?.errors[0]?.message ||
+          "Whoops an error occurred, please try again!",
+        onCancel: () => {
+          setIsLoading(false);
+        },
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <Theme name="paper">
+      <SignInContent
+        emailAddress={emailAddress}
+        setEmailAddress={setEmailAddress}
+        password={password}
+        setPassword={setPassword}
+        onSignInPress={onSignInPress}
+        isLoading={isLoading}
+        isLoaded={isLoaded}
+      />
+    </Theme>
   );
 }
