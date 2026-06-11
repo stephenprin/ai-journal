@@ -15,11 +15,22 @@ import {
   Spacer,
   XStack,
   YStack,
+  Theme,
+  useTheme,
 } from "tamagui";
 
 export default function SignUpScreen() {
+  return (
+    <Theme name="paper">
+      <SignUpContent />
+    </Theme>
+  );
+}
+
+function SignUpContent() {
   const { isLoaded, signUp, setActive } = useSignUp();
   const router = useRouter();
+  const theme = useTheme();
 
   const [emailAddress, setEmailAddress] = React.useState("");
   const [password, setPassword] = React.useState("");
@@ -47,23 +58,23 @@ export default function SignUpScreen() {
       // Set 'pendingVerification' to true to display second form
       // and capture OTP code
       setPendingVerification(true);
-    } catch (err:any) {
+    } catch (err: any) {
       // See https://clerk.com/docs/custom-flows/error-handling
       // for more info on error handling
       console.error(JSON.stringify(err, null, 2));
-      if (err.errors.contain("Data breach")) {
+      if (err.errors?.some((e: any) => e.message?.includes("Data breach"))) {
         showModal({
-        type: "alert",
-        title: "Whoops",
-        description: "Password is weak, please change it",
-      });
+          type: "alert",
+          title: "Whoops",
+          description: "Password is weak, please change it",
+        });
+      } else {
+        showModal({
+          type: "alert",
+          title: "Whoops",
+          description: "Whoops an error occurred, please try again!",
+        });
       }
-
-      showModal({
-        type: "alert",
-        title: "Whoops",
-        description: "Whoops an error occurred, please try again!",
-      });
     } finally {
       setIsLoading(false);
     }
@@ -107,11 +118,11 @@ export default function SignUpScreen() {
 
   if (pendingVerification) {
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: "#ffffff" }}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: theme.background.get() }}>
         <ScrollView
           flex={1}
-          bg="$background"
-          contentContainerStyle={{ flex: 1 }}
+          backgroundColor="$background"
+          contentContainerStyle={{ flexGrow: 1 }}
         >
           <YStack
             flex={1}
@@ -122,7 +133,7 @@ export default function SignUpScreen() {
             <Logo />
 
             <YStack gap="$2" style={{ alignItems: "center" }}>
-              <H1 color="$color" style={{ textAlign: "center" }}>
+              <H1 color="$color" style={{ textAlign: "center", fontFamily: "serif" }}>
                 Verify Your Email
               </H1>
               <Paragraph
@@ -143,6 +154,7 @@ export default function SignUpScreen() {
                     placeholder="Enter verification code"
                     onChangeText={setCode}
                     borderColor="$borderColor"
+                    backgroundColor="$background"
                     focusStyle={{
                       borderColor: "$paper10",
                     }}
@@ -151,13 +163,12 @@ export default function SignUpScreen() {
                   />
                 </YStack>
 
-                <Spacer />
+                <Spacer size="$4" />
 
                 <Button
                   size="$4"
-                  bg="#b97a57"
+                  backgroundColor="$paper6"
                   color="white"
-                  borderColor="#b97a57"
                   onPress={onVerifyPress}
                   disabled={!isLoaded || isLoading}
                   opacity={!isLoaded || isLoading ? 0.5 : 1}
@@ -177,8 +188,8 @@ export default function SignUpScreen() {
               <Button
                 variant="outlined"
                 size="$3"
-                borderColor="#b97a57"
-                color="#b97a57"
+                borderColor="$paper6"
+                color="$paper6"
                 onPress={() => setPendingVerification(false)}
               >
                 Resend
@@ -191,8 +202,8 @@ export default function SignUpScreen() {
   }
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: "#ffffff" }}>
-      <ScrollView flex={1} bg="$background" contentContainerStyle={{ flex: 1 }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: theme.background.get() }}>
+      <ScrollView flex={1} backgroundColor="$background" contentContainerStyle={{ flexGrow: 1 }}>
         <YStack
           flex={1}
           p="$4"
@@ -202,7 +213,7 @@ export default function SignUpScreen() {
           <Logo />
 
           <YStack gap="$2" style={{ alignItems: "center" }}>
-            <H1 color="$color" style={{ textAlign: "center" }}>
+            <H1 color="$color" style={{ textAlign: "center", fontFamily: "serif" }}>
               Create Account
             </H1>
             <Paragraph
@@ -225,6 +236,7 @@ export default function SignUpScreen() {
                   placeholder="Enter your email"
                   onChangeText={setEmailAddress}
                   borderColor="$borderColor"
+                  backgroundColor="$background"
                   focusStyle={{
                     borderColor: "$paper10",
                   }}
@@ -239,19 +251,19 @@ export default function SignUpScreen() {
                   placeholder="Create a password"
                   onChangeText={setPassword}
                   borderColor="$borderColor"
+                  backgroundColor="$background"
                   focusStyle={{
                     borderColor: "$paper10",
                   }}
                 />
               </YStack>
 
-              <Spacer />
+              <Spacer size="$4" />
 
               <Button
                 size="$4"
-                bg="#b97a57"
+                backgroundColor="$paper6"
                 color="white"
-                borderColor="#b97a57"
                 onPress={onSignUpPress}
                 disabled={!isLoaded || isLoading}
                 opacity={!isLoaded || isLoading ? 0.5 : 1}
@@ -272,8 +284,8 @@ export default function SignUpScreen() {
             <Button
               variant="outlined"
               size="$3"
-              borderColor="#b97a57"
-              color="#b97a57"
+              borderColor="$paper6"
+              color="$paper6"
               onPress={() => router.push("/(app)/sign-in")}
             >
               Sign In
