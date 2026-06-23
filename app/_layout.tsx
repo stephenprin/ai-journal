@@ -18,9 +18,15 @@ import { tamaguiConfig } from "../tamagui.config";
 export default function RootLayout() {
   const colorScheme = useColorScheme();
 
+  const publishableKey = process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY!;
+
+  if (!publishableKey) {
+    throw new Error("Add EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY to your .env file");
+  }
+
   return (
     <SafeAreaProvider>
-      <ClerkProvider tokenCache={tokenCache}>
+      <ClerkProvider publishableKey={publishableKey} tokenCache={tokenCache}>
         <TamaguiProvider config={tamaguiConfig} defaultTheme={colorScheme!}>
           <ModalProvider>
             <ThemeProvider
