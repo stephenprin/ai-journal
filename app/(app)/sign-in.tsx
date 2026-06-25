@@ -8,6 +8,8 @@ import { useRouter } from "expo-router";
 import React, { useState } from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
 import {
+  Theme,
+  useTheme,
   Button,
   Card,
   H1,
@@ -20,7 +22,7 @@ import {
   YStack,
 } from "tamagui";
 
-export default function Page() {
+function SignInScreenContent() {
   const { signIn, setActive, isLoaded } = useSignIn();
   const router = useRouter();
 
@@ -29,6 +31,8 @@ export default function Page() {
   const [isLoading, setIsLoading] = useState(false);
 
   const { showModal } = useModal();
+
+  const theme = useTheme();
 
   // Handle the submission of the sign-in form
   const onSignInPress = async () => {
@@ -77,7 +81,7 @@ export default function Page() {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: "#ffffff" }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: theme.background.get() }}>
       <ScrollView flex={1} bg="$background" contentContainerStyle={{ flex: 1 }}>
         <YStack
           flex={1}
@@ -170,5 +174,13 @@ export default function Page() {
         </YStack>
       </ScrollView>
     </SafeAreaView>
+  );
+}
+
+export default function Page() {
+  return (
+    <Theme name="paper">
+      <SignInScreenContent />
+    </Theme>
   );
 }
