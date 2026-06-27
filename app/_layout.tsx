@@ -20,7 +20,10 @@ export default function RootLayout() {
 
   return (
     <SafeAreaProvider>
-      <ClerkProvider tokenCache={tokenCache}>
+      <ClerkProvider
+        tokenCache={tokenCache}
+        publishableKey={process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY!}
+      >
         <TamaguiProvider config={tamaguiConfig} defaultTheme={colorScheme!}>
           <ModalProvider>
             <ThemeProvider
