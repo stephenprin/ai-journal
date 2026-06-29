@@ -16,11 +16,13 @@ import {
   Paragraph,
   ScrollView,
   Spacer,
+  Theme,
+  useTheme,
   XStack,
   YStack,
 } from "tamagui";
 
-export default function Page() {
+function InnerSignIn() {
   const { signIn, setActive, isLoaded } = useSignIn();
   const router = useRouter();
 
@@ -29,6 +31,7 @@ export default function Page() {
   const [isLoading, setIsLoading] = useState(false);
 
   const { showModal } = useModal();
+  const theme = useTheme();
 
   // Handle the submission of the sign-in form
   const onSignInPress = async () => {
@@ -77,7 +80,7 @@ export default function Page() {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: "#ffffff" }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: theme.background.get() }}>
       <ScrollView flex={1} bg="$background" contentContainerStyle={{ flex: 1 }}>
         <YStack
           flex={1}
@@ -135,9 +138,9 @@ export default function Page() {
 
               <Button
                 size="$4"
-                bg="#b97a57"
+                bg="$paper6"
                 color="white"
-                borderColor="#b97a57"
+                borderColor="$paper6"
                 onPress={onSignInPress}
                 disabled={!isLoaded || isLoading}
                 opacity={!isLoaded || isLoading ? 0.5 : 1}
@@ -160,8 +163,8 @@ export default function Page() {
             <Button
               variant="outlined"
               size="$3"
-              borderColor="#b97a57"
-              color="#b97a57"
+              borderColor="$paper6"
+              color="$paper6"
               onPress={() => router.push("/(app)/sign-up")}
             >
               Sign Up
@@ -170,5 +173,13 @@ export default function Page() {
         </YStack>
       </ScrollView>
     </SafeAreaView>
+  );
+}
+
+export default function Page() {
+  return (
+    <Theme name="paper">
+      <InnerSignIn />
+    </Theme>
   );
 }
