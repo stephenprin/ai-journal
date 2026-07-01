@@ -17,10 +17,11 @@ import { tamaguiConfig } from "../tamagui.config";
 
 export default function RootLayout() {
   const colorScheme = useColorScheme();
+  const publishableKey = process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY!;
 
   return (
     <SafeAreaProvider>
-      <ClerkProvider tokenCache={tokenCache}>
+      <ClerkProvider tokenCache={tokenCache} publishableKey={publishableKey}>
         <TamaguiProvider config={tamaguiConfig} defaultTheme={colorScheme!}>
           <ModalProvider>
             <ThemeProvider
