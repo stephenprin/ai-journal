@@ -47,22 +47,32 @@ export default function SignUpScreen() {
       // Set 'pendingVerification' to true to display second form
       // and capture OTP code
       setPendingVerification(true);
-    } catch (err:any) {
+    } catch (err: any) {
       // See https://clerk.com/docs/custom-flows/error-handling
       // for more info on error handling
       console.error(JSON.stringify(err, null, 2));
-      if (err.errors.contain("Data breach")) {
-        showModal({
-        type: "alert",
-        title: "Whoops",
-        description: "Password is weak, please change it",
-      });
+
+      let errorMessage = "Whoops an error occurred, please try again!";
+
+      if (err.errors && Array.isArray(err.errors)) {
+        const isDataBreach = err.errors.some((e: any) =>
+          e.message?.includes("Data breach")
+        );
+
+        if (isDataBreach) {
+          errorMessage = "Password is weak, please change it";
+        } else {
+          errorMessage =
+            err.errors[0]?.longMessage ||
+            err.errors[0]?.message ||
+            errorMessage;
+        }
       }
 
       showModal({
         type: "alert",
         title: "Whoops",
-        description: "Whoops an error occurred, please try again!",
+        description: errorMessage,
       });
     } finally {
       setIsLoading(false);
